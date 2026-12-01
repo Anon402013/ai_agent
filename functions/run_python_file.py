@@ -3,7 +3,7 @@ import subprocess
 
 
 def run_python_file(working_directory: str, file_path: str, args: list[str] | None = None) -> str:
-    #Run a Python file within a permitted working directory.
+    """Run a Python file within a permitted working directory."""
     try:
         abs_working_dir = os.path.abspath(working_directory)
         abs_file_path = os.path.realpath(os.path.join(abs_working_dir, file_path))
