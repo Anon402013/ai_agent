@@ -1,7 +1,10 @@
-import os, argparse
+import os, argparse, json
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
+from call_function import available_functions
+
+
 
 def main():
    # print("Hello from ai-agent!")
@@ -30,6 +33,7 @@ def main():
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
+        tools=available_functions,
         temperature=0,
     )
 
@@ -38,14 +42,20 @@ def main():
     if usage is None:
         raise RuntimeError("Token Usage Not Available")
 
+    message = response.choices[0].message
+
     if args.verbose:
 
         print (f"User prompt: {args.user_prompt}")
         print (f"Prompt tokens: {usage.prompt_tokens}")
         print (f"Response tokens: {usage.completion_tokens}")
 
-    print (response.choices[0].message.content)
-
+    if message.tool_calls:
+        for tool_call in message.tool_calls:
+            function_args = json.loads(tool_call.function.arguments or "{}")
+            print(f"Calling function: {tool_call.function.name}({function_args})")
+    else:
+        print(message.content)
 
 if __name__ == "__main__":
     main()
