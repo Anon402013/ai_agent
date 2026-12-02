@@ -1,9 +1,10 @@
 import os, argparse
 from dotenv import load_dotenv
 from openai import OpenAI
+from prompts import system_prompt
 
 def main():
-    print("Hello from ai-agent!")
+   # print("Hello from ai-agent!")
 
     load_dotenv()
     api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -22,12 +23,14 @@ def main():
     args = parser.parse_args()
 
     messages = [
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": args.user_prompt},
     ]
 
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
+        temperature=0,
     )
 
     usage = response.usage
