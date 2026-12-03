@@ -13,7 +13,8 @@ def main() -> None:
         print('Example: python main.py "3 + 5"')
         return
 
-    expression = " ".join(sys.argv[1:])
+    # Join all arguments to form the expression and strip any surrounding whitespace
+    expression = " ".join(sys.argv[1:]).strip()
     try:
         result = calculator.evaluate(expression)
         if result is not None:

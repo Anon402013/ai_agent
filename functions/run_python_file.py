@@ -74,7 +74,7 @@ schema_run_python_file = {
                     "description": "Optional command-line arguments to pass to the Python script",
                 },
             },
-            "required": ["file_Path"]
+            "required": ["file_path"]
         },
     },
 }

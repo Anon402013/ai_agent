@@ -11,6 +11,9 @@ class Calculator:
             "*": lambda a, b: a * b,
             "/": lambda a, b: a / b,
         }
+        # Correct operator precedence: multiplication and division have higher precedence than addition and subtraction.
+        # Lower numeric value means lower precedence in the evaluation loop (since we compare >=).
+        # We'll assign precedence 1 to '+' and '-', and precedence 2 to '*' and '/'.
         self.precedence: dict[str, int] = {
             "+": 1,
             "-": 1,

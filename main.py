@@ -7,9 +7,43 @@ from call_function import call_function
 
 
 
+def run_agent(client, messages, verbose=False):
+    """Run the agent loop: call the model, execute tool calls, repeat until final response."""
+
+    for iteration in range(20):
+        response = client.chat.completions.create(
+            model="openrouter/free",
+            messages=messages,
+            tools=available_functions,
+            temperature=0,
+        )
+
+        response_message = response.choices[0].message
+        messages.append(response_message)
+
+        if verbose:
+            print (f"User prompt: {messages[1]['content']}")
+            print (f"Prompt tokens: {response.usage.prompt_tokens if response.usage else 'N/A'}")
+            print (f"Reponse tokens: {response.usage.completion_tokens if response.usage else 'N/A'}")
+
+        if response_message.tool_calls:
+            for tool_call in response_message.tool_calls:
+                result_message = call_function(tool_call, verbose=verbose)
+                if not result_message.get("content"):
+                    raise RuntimeError("Function call returned empty content")
+                if verbose:
+                    print (f"-> {result_message['content']}")
+                messages.append(result_message)
+        else:
+            # No more tools to call - this is the final response
+            return response_message.content
+
+    # If we get here, we hit the iteration limit without a final response
+    print ("Error: Agent reached maximum number of iterations (20) without producing a final response.")
+    raise SystemExit(1)
+
 def main():
    # print("Hello from ai-agent!")
-
     load_dotenv()
     api_key = os.environ.get("OPENROUTER_API_KEY")
 
@@ -31,36 +65,10 @@ def main():
         {"role": "user", "content": args.user_prompt},
     ]
 
-    response = client.chat.completions.create(
-        model="openrouter/free",
-        messages=messages,
-        tools=available_functions,
-        temperature=0,
-    )
-
-    usage = response.usage
-
-    if usage is None:
-        raise RuntimeError("Token Usage Not Available")
-
-    message = response.choices[0].message
-
-    if args.verbose:
-
-        print (f"User prompt: {args.user_prompt}")
-        print (f"Prompt tokens: {usage.prompt_tokens}")
-        print (f"Response tokens: {usage.completion_tokens}")
-
-    if message.tool_calls:
-        for tool_call in message.tool_calls:
-            result_message = call_function(tool_call, verbose=args.verbose)
-            if not result_message.get("content"):
-                raise RuntimeError("Function call returned empty content")
-            if args.verbose:
-                print (f"-> {result_message['content']}")
-    else:
-        print(message.content)
+    final_response = run_agent(client, messages, verbose=args.verbose)
+    print (final_response)
 
 if __name__ == "__main__":
     main()
+
 
